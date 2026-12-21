@@ -108,8 +108,8 @@ html, body, #canvas {
 // AdsGram Block IDs (https://partner.adsgram.ai/)
 window.ADSGRAM_REWARD_BLOCK_ID = "66999";
 window.ADSGRAM_INTERSTITIAL_BLOCK_ID = "int-67000";
-// Go Backend HTTPS URL (set after deploying backend/Dockerfile to VPS/Railway/Fly.io)
-window.HAPPY_ANT_API_URL = "";
+// Go Backend HTTPS URL (LIVE on oklik-1 via Caddy Let's Encrypt!)
+window.HAPPY_ANT_API_URL = "https://happy-ant.135.106.224.225.sslip.io";
 window._happyAntBlurred = false;
 window.addEventListener('blur', function() { window._happyAntBlurred = true; });
 window.addEventListener('focus', function() { window._happyAntBlurred = false; });

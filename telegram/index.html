@@ -110,6 +110,29 @@ window.ADSGRAM_REWARD_BLOCK_ID = "66999";
 window.ADSGRAM_INTERSTITIAL_BLOCK_ID = "int-67000";
 // Go Backend HTTPS URL (LIVE on oklik-1 via Caddy Let's Encrypt!)
 window.HAPPY_ANT_API_URL = "https://happy-ant.135.106.224.225.sslip.io";
+window._happyAntStartParam = (function() {
+  try {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.start_param) {
+      return String(window.Telegram.WebApp.initDataUnsafe.start_param);
+    }
+    var sp = new URLSearchParams(window.location.search);
+    var v = sp.get('tgWebAppStartParam') || sp.get('startapp') || sp.get('mosaic') || '';
+    if (v) return v;
+    var h = (window.location.hash || '').replace(/^#/, '');
+    if (h) {
+      var hp = new URLSearchParams(h);
+      var hv = hp.get('tgWebAppStartParam') || hp.get('startapp') || '';
+      if (hv) return hv;
+      var rawData = hp.get('tgWebAppData') || '';
+      if (rawData) {
+        var dp = new URLSearchParams(rawData);
+        var dv = dp.get('start_param') || '';
+        if (dv) return dv;
+      }
+    }
+  } catch (e) {}
+  return '';
+})();
 window._happyAntBlurred = false;
 window.addEventListener('blur', function() { window._happyAntBlurred = true; });
 window.addEventListener('focus', function() { window._happyAntBlurred = false; });
@@ -137,7 +160,7 @@ if (window.Telegram && window.Telegram.WebApp) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4233468,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4234444,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

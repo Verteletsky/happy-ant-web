@@ -113,7 +113,7 @@ html, body, #canvas {
         localStorage.setItem('happy_ant_uid', device);
     } catch {}
     let active = 0, started = false, last = performance.now(), visible = !document.hidden;
-    let lastSent = -1;
+    let lastSent = -1, readyMs = null;
     const send = (event, value = 1) => {
         const body = JSON.stringify({platform, session, device, event, value});
         async function post() {
@@ -141,7 +141,24 @@ html, body, #canvas {
     }
     window.happyLaunch = {
         platform, session, device,
-        ready() { if (!started) { last = performance.now(); started = true; } },
+        ready() {
+            if (started) return;
+            last = performance.now();
+            readyMs = Math.round(last);
+            started = true;
+        },
+        // Local diagnostics only. A zero transfer may mean cache or restricted timing.
+        startup() {
+            if (!started) return null;
+            const files = [];
+            for (const entry of performance.getEntriesByType?.('resource') ?? []) {
+                const file = entry.name.split(/[?#]/, 1)[0].split('/').pop();
+                if (!/^index\.(wasm|pck)$/.test(file) || entry.startTime > readyMs) continue;
+                files.push({file, transferBytes: entry.transferSize || null,
+                    encodedBytes: entry.encodedBodySize || null, durationMs: Math.round(entry.duration)});
+            }
+            return {readyMs, files};
+        },
         shared() { send('mosaic_shared'); }
     };
     send('app_open');
@@ -198,7 +215,7 @@ try {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13127920,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9387196,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

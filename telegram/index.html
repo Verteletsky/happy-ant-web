@@ -114,8 +114,8 @@ html, body, #canvas {
     } catch {}
     let active = 0, started = false, last = performance.now(), visible = !document.hidden;
     let lastSent = -1, readyMs = null;
-    const send = (event, value = 1) => {
-        const body = JSON.stringify({platform, session, device, event, value});
+    const send = (event, value = 1, meta) => {
+        const body = JSON.stringify({platform, session, device, event, value, meta});
         async function post() {
             for (const base of urls) {
                 try {
@@ -163,7 +163,15 @@ html, body, #canvas {
     };
     send('app_open');
     document.addEventListener('visibilitychange', () => flush(!document.hidden));
-    window.addEventListener('pagehide', () => flush(false));
+    window.addEventListener('pagehide', e => {
+        flush(false);
+        const ad = window._happyAntAd;
+        // A cached page can resume and process the same request.
+        if (!e?.persisted && ad?.vkPlacement && !ad.exitReported) {
+            ad.exitReported = true;
+            send('ad_exit', 1, 'vk:' + ad.vkPlacement);
+        }
+    });
     window.addEventListener('pageshow', () => flush(!document.hidden));
     setInterval(() => flush(visible), 30000);
 })("telegram", ["https://api.happyant.fun", "https://cf.happyant.fun"]);
@@ -245,7 +253,7 @@ if (window.Telegram && window.Telegram.WebApp) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9422704,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9422928,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

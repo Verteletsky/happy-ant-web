@@ -175,6 +175,77 @@ html, body, #canvas {
     window.addEventListener('pageshow', () => flush(!document.hidden));
     setInterval(() => flush(visible), 30000);
 })("vk", ["https://api.happyant.fun", "https://cf.happyant.fun"]);
+
+(() => {
+  const platform = "vk";
+  const bases = ["https://api.happyant.fun", "https://cf.happyant.fun"];
+  const sku = "no_interstitial";
+  const store = window.haStore = {busy:false, owned:false, price:"", refresh, buy};
+  let payments, owner;
+  function identity() {
+    return platform === "vk" ? window._happyAntVkUser?.id : "yandex";
+  }
+  async function status(proof) {
+    for (const base of bases) {
+      try {
+        const response = await fetch(base + "/api/v1/store/status", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({platform, proof}), signal:AbortSignal.timeout(6000)
+        });
+        if (response.ok) return await response.json();
+      } catch {}
+    }
+    throw Error("Store offline");
+  }
+  async function read() {
+    store.price = "";
+    let offer;
+    if (platform === "vk") {
+      if (!window.vkBridge || !identity()) return;
+      const params = [...new URLSearchParams(location.search)].filter(([k])=>k.startsWith("vk_") || k==="sign");
+      if (identity() !== "vk_" + new URLSearchParams(params).get("vk_user_id")) return;
+      offer = await status(new URLSearchParams(params).toString());
+    } else {
+      if (!window.ysdk || !(await status("")).configured) return;
+      payments = await window.ysdk.getPayments({signed:true});
+      const {signature} = await payments.getPurchases();
+      if (!signature) return;
+      offer = await status(signature);
+    }
+    if (offer.sku !== sku || owner !== identity()) return;
+    store.owned = offer.owned === true;
+    if (!offer.enabled || store.owned) return;
+    if (platform === "vk") store.price = offer.votes + " VK";
+    else store.price = (await payments.getCatalog()).find(p=>p.id===sku)?.price || "";
+  }
+  async function refresh() {
+    if (store.busy) return;
+    store.busy = true;
+    store.price = "";
+    if (owner !== identity()) store.owned = false;
+    owner = identity();
+    try { await read(); } catch {} finally { store.busy = false; }
+  }
+  async function buy() {
+    if (store.busy || store.owned || !store.price || owner !== identity()) return;
+    store.busy = true;
+    const price = store.price;
+    try {
+      await read();
+      if (store.owned || store.price !== price || owner !== identity()) return;
+      store.price = "";
+      if (platform === "vk") await window.vkBridge.send("VKWebAppShowOrderBox",{type:"item",item:sku});
+      else await payments.purchase({id:sku});
+      for (const delay of [0,1000,3000,6000]) {
+        if (delay) await new Promise(resolve=>setTimeout(resolve,delay));
+        await read();
+        if (store.owned) break;
+      }
+    } catch {
+      try { await read(); } catch {}
+    } finally { store.busy = false; }
+  }
+})();
 </script>
 <script>
 try { if (window.devicePixelRatio > 2) Object.defineProperty(window, 'devicePixelRatio', { get: function(){ return 2; } }); } catch(e) {}
@@ -223,7 +294,7 @@ try {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9836448,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9845520,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

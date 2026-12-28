@@ -292,6 +292,11 @@ try {
 #status-progress::-webkit-progress-bar { background: #1b120f; }
 #status-progress::-webkit-progress-value { border-radius: 100px; background: linear-gradient(#fff18b, #ffbd0e 35%, #ff8900); }
 #status-progress::-moz-progress-bar { border-radius: 100px; background: #ffbd0e; }
+
+@media (min-aspect-ratio: 23/20) {
+    #status { background: linear-gradient(#0007, #0007), url("valley.jpg") center / cover; }
+    #status-splash.fullsize--true { box-shadow: 0 0 5vh #100b1a99; }
+}
 </style></head>
 	<body>
 		<canvas id="canvas">
@@ -310,7 +315,7 @@ try {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9851184,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11346980,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

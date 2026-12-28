@@ -176,6 +176,22 @@ html, body, #canvas {
     setInterval(() => flush(visible), 30000);
 })("vk", ["https://api.happyant.fun", "https://cf.happyant.fun"]);
 
+// The shell runs before Godot and the asynchronous VK SDK.
+const vkLanguage = new URLSearchParams(location.search).get('vk_language');
+window._happyAntForceLang = ['en', 'es'].includes(vkLanguage) ? vkLanguage : 'ru';
+window.happyVK = {
+    support: 'unet8994@gmail.com',
+    hidden: false,
+    connect(bridge) {
+        bridge.subscribe(({detail}) => {
+            if (detail?.type === 'VKWebAppViewHide') this.hidden = true;
+            else if (detail?.type === 'VKWebAppViewRestore') this.hidden = false;
+            else return;
+            this.visibilityChanged?.();
+        });
+    }
+};
+
 (() => {
   const platform = "vk";
   const bases = ["https://api.happyant.fun", "https://cf.happyant.fun"];
@@ -261,7 +277,7 @@ try {
   }
 } catch (e) {}
 </script>
-<script async src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js" onload="if(typeof vkBridge!=='undefined'){window.vkBridge=vkBridge;vkBridge.send('VKWebAppInit').then(function(){return vkBridge.send('VKWebAppGetUserInfo');}).then(function(u){if(u&&u.id){window._happyAntVkUser={id:'vk_'+u.id,name:u.first_name||'VK Player'};}}).catch(function(){});}"></script>
+<script async src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js" onload="if(typeof vkBridge!=='undefined'){window.vkBridge=vkBridge;window.happyVK.connect(vkBridge);vkBridge.send('VKWebAppInit').then(function(){return vkBridge.send('VKWebAppGetUserInfo');}).then(function(u){if(u&&u.id){window._happyAntVkUser={id:'vk_'+u.id,name:u.first_name||'VK Player'};}}).catch(function(){});}"></script>
 
 <style id="happy-ant-loader">
 #status { background: #060b17; visibility: visible; }
@@ -294,7 +310,7 @@ try {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9845520,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":9851184,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

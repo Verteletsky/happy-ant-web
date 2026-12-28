@@ -180,7 +180,7 @@ html, body, #canvas {
 const vkLanguage = new URLSearchParams(location.search).get('vk_language');
 window._happyAntForceLang = ['en', 'es'].includes(vkLanguage) ? vkLanguage : 'ru';
 window.happyVK = {
-    support: 'unet8994@gmail.com',
+    support: 'support@happyant.fun',
     hidden: false,
     loading(percent) {
         const bar = document.getElementById('status-progress');
@@ -304,8 +304,8 @@ try {
 #status-caption { position: absolute; bottom: 13.5%; width: 100%; text-align: center;
     color: #fff7df; text-shadow: 0 1px 4px #150e09; font: bold clamp(13px, 2.1vh, 20px) sans-serif; }
 @media (min-aspect-ratio: 23/20) {
-    #status { background: linear-gradient(#0007, #0007), url("valley.jpg") center / cover; }
-    #status-splash.fullsize--true { box-shadow: 0 0 5vh #100b1a99; }
+    #status { background: #060b17 url("valley.jpg?v=wide1") center / cover no-repeat; }
+    #status-splash.fullsize--true { display: none; }
 }
 </style></head>
 	<body>
@@ -325,7 +325,7 @@ try {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":11347268,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13193696,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

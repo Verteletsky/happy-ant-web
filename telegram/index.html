@@ -115,6 +115,7 @@ html, body, #canvas {
     let active = 0, started = false, last = performance.now(), visible = !document.hidden;
     let lastSent = -1, readyMs = null;
     const send = (event, value = 1, meta) => {
+        if (window.happyVK?.withdrawn) return;
         const body = JSON.stringify({platform, session, device, event, value, meta});
         async function post() {
             for (const base of urls) {
@@ -253,7 +254,7 @@ if (window.Telegram && window.Telegram.WebApp) {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13193696,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13195344,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
